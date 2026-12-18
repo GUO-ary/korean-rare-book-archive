@@ -248,47 +248,16 @@
     });
   }
 
-  function renderSizes() {
-    var chart = init('size-chart');
+  function renderCountries() {
+    var chart = init('country-chart');
     if (!chart) {
       return;
     }
-    var data = readData('size-data', []);
-    var statuses = ['成交', '流拍', '未提供', '未提交', '未著录'];
-    var series = statuses.map(function (status) {
-      return {
-        name: status,
-        type: 'scatter',
-        symbolSize: function (value, params) {
-          return params.data.price ? 13 : 9;
-        },
-        data: data.filter(function (item) { return item.status === status; }).map(function (item) {
-          return {
-            name: item.name,
-            value: item.value,
-            status: item.status,
-            price: item.price,
-            itemStyle: { color: COLORS[status] || '#a79882' }
-          };
-        }),
-        emphasis: {
-          scale: 1.6,
-          itemStyle: {
-            borderColor: PAPER,
-            borderWidth: 1
-          }
-        }
-      };
-    });
+    var data = readData('country-data', []);
     chart.setOption({
       tooltip: Object.assign({
-        trigger: 'item',
-        formatter: function (params) {
-          var item = params.data;
-          return '<strong>' + item.name + '</strong><br/>' +
-            '高 ' + item.value[0] + ' cm · 宽 ' + item.value[1] + ' cm<br/>' +
-            item.status + (item.price ? ' · RMB ' + Number(item.price).toLocaleString() : '');
-        }
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' }
       }, tooltip()),
       legend: {
         top: 0,
@@ -297,27 +266,38 @@
         itemWidth: 9,
         itemHeight: 9
       },
-      grid: { left: 48, right: 22, top: 46, bottom: 48 },
+      grid: { left: 48, right: 18, top: 42, bottom: 34 },
       xAxis: Object.assign({
-        type: 'value',
-        name: '高 / cm',
-        nameLocation: 'middle',
-        nameGap: 28,
-        nameTextStyle: { color: MUTED, fontSize: 10 },
-        scale: true
+        type: 'category',
+        data: data.map(function (item) { return item.country + '刻书'; })
       }, axisStyle()),
       yAxis: Object.assign({
         type: 'value',
-        name: '宽 / cm',
-        nameTextStyle: { color: MUTED, fontSize: 10 },
-        scale: true
+        minInterval: 1
       }, axisStyle()),
-      series: series
-    });
-    chart.on('click', function (params) {
-      if (params.data && params.data.value && params.data.value[2]) {
-        window.location.href = 'items/' + params.data.value[2] + '.html';
-      }
+      series: [
+        {
+          name: '拍品记录',
+          type: 'bar',
+          barMaxWidth: 36,
+          data: data.map(function (item) { return item.n; }),
+          itemStyle: { color: '#c4555f' }
+        },
+        {
+          name: '图像记录',
+          type: 'bar',
+          barMaxWidth: 36,
+          data: data.map(function (item) { return item.image_rows; }),
+          itemStyle: { color: '#405f72' }
+        },
+        {
+          name: '成交记录',
+          type: 'bar',
+          barMaxWidth: 36,
+          data: data.map(function (item) { return item.sold; }),
+          itemStyle: { color: '#c8a46a' }
+        }
+      ]
     });
   }
 
@@ -364,7 +344,7 @@
     renderStatus();
     renderCompanies();
     renderPrice();
-    renderSizes();
+    renderCountries();
     renderEra();
   }
 
@@ -375,7 +355,7 @@
   }
 
   window.addEventListener('resize', function () {
-    ['year-chart', 'status-chart', 'company-chart', 'price-chart', 'size-chart', 'era-chart'].forEach(function (id) {
+    ['year-chart', 'status-chart', 'company-chart', 'price-chart', 'country-chart', 'era-chart'].forEach(function (id) {
       var dom = document.getElementById(id);
       var chart = dom && window.echarts && window.echarts.getInstanceByDom(dom);
       if (chart) {

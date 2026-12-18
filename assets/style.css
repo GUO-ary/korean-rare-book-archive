@@ -856,6 +856,43 @@ main {
   object-fit: contain;
 }
 
+.detail-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.detail-thumbnails a {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #1d1a17;
+}
+
+.detail-thumbnails a:hover {
+  border-color: var(--cinnabar);
+}
+
+.detail-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-thumbnails span {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 20px;
+  padding: 1px 5px;
+  color: var(--paper);
+  background: rgba(23, 21, 19, 0.82);
+  font-size: 10px;
+  text-align: center;
+}
+
 .image-caption {
   margin: 10px 0 0;
   color: var(--muted);

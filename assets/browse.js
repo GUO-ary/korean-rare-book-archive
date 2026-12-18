@@ -8,10 +8,10 @@
 
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.book-card'));
   var q = document.getElementById('browse-q');
+  var country = document.getElementById('country');
   var year = document.getElementById('year');
   var company = document.getElementById('company');
   var status = document.getElementById('status');
-  var sizeType = document.getElementById('size_type');
   var sort = document.getElementById('sort');
   var count = document.getElementById('visible-count');
   var clear = document.getElementById('clear-filters');
@@ -42,10 +42,10 @@
     cards.forEach(function (card) {
       var matched =
         (!query || card.dataset.search.toLowerCase().indexOf(query) >= 0) &&
+        (!country.value || card.dataset.country === country.value) &&
         (!year.value || card.dataset.year === year.value) &&
         (!company.value || card.dataset.company === company.value) &&
-        (!status.value || card.dataset.status === status.value) &&
-        (!sizeType.value || card.dataset.size === sizeType.value);
+        (!status.value || card.dataset.status === status.value);
       card.hidden = !matched;
       if (matched) {
         visible += 1;
@@ -59,16 +59,16 @@
     grid.hidden = visible === 0;
   }
 
-  [q, year, company, status, sizeType, sort].forEach(function (control) {
+  [q, country, year, company, status, sort].forEach(function (control) {
     control.addEventListener('input', applyFilters);
     control.addEventListener('change', applyFilters);
   });
   clear.addEventListener('click', function () {
     q.value = '';
+    country.value = '';
     year.value = '';
     company.value = '';
     status.value = '';
-    sizeType.value = '';
     sort.value = 'date_desc';
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, '', window.location.pathname);
@@ -77,9 +77,15 @@
     q.focus();
   });
 
-  var requestedStatus = new URLSearchParams(window.location.search).get('status');
-  if (requestedStatus) {
-    status.value = requestedStatus;
-  }
+  var params = new URLSearchParams(window.location.search);
+  ['country', 'year', 'company', 'status'].forEach(function (key) {
+    var value = params.get(key);
+    if (value) {
+      var control = document.getElementById(key);
+      if (control) {
+        control.value = value;
+      }
+    }
+  });
   applyFilters();
 })();
